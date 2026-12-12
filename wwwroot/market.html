@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Market browser · WoW Forever AH</title>
+    <!-- plugins:css -->
+    <link rel="stylesheet" href="assets/vendors/mdi/css/materialdesignicons.min.css">
+    <link rel="stylesheet" href="assets/vendors/css/vendor.bundle.base.css">
+    <!-- endinject -->
+    <!-- Layout styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <!-- End layout styles -->
+    <link rel="shortcut icon" href="assets/images/favicon.png">
+    <style>
+      .item-search { min-width: 260px; }
+      .item-search .list-group-item { cursor: pointer; }
+      .item-search .list-group-item:hover { background: rgba(0, 0, 0, .04); }
+      .watch-icon { width: 28px; height: 28px; border-radius: 4px; margin-right: .5rem; background: #2f343d; }
+      #marketTable th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+      #marketTable th.sortable:hover { color: #04c35c; }
+      #marketTable th .sort-arrow { font-size: .8em; }
+      .star-btn { border: 0; background: none; padding: 0 .25rem; cursor: pointer; }
+      .star-btn .mdi { font-size: 1.15rem; color: #868e96; }
+      .star-btn.watched .mdi { color: #f7c948; }
+    </style>
+  </head>
+  <body>
+    <div class="container-scroller">
+      <!-- partial: sidebar (injected by js/common.js) -->
+      <div data-chrome="sidebar"></div>
+      <!-- partial -->
+      <div class="container-fluid page-body-wrapper">
+        <!-- partial: navbar (injected by js/common.js) -->
+        <div data-chrome="navbar"></div>
+        <!-- partial -->
+        <div class="main-panel">
+          <div class="content-wrapper">
+            <div class="row">
+              <div class="col-12 grid-margin">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap:.75rem">
+                      <div>
+                        <h4 class="card-title mb-1">Market browser</h4>
+                        <span class="text-muted small" id="marketMeta">Loading\u2026</span>
+                      </div>
+                      <div class="item-search position-relative">
+                        <input id="itemSearch" type="text" class="form-control form-control-sm"
+                               placeholder="Add item to watchlist…" autocomplete="off">
+                        <div id="searchResults" class="list-group position-absolute w-100 shadow-sm d-none"
+                             style="z-index:1020;max-height:280px;overflow:auto;top:100%"></div>
+                      </div>
+                    </div>
+
+                    <!-- filters -->
+                    <div class="d-flex flex-wrap align-items-center mb-3" style="gap:.5rem">
+                      <input id="filterText" type="text" class="form-control form-control-sm"
+                             style="width:220px" placeholder="Filter by name\u2026" autocomplete="off">
+                      <select id="filterClass" class="form-control form-control-sm" style="width:auto"
+                              aria-label="Class"></select>
+                      <select id="filterQuality" class="form-control form-control-sm" style="width:auto"
+                              aria-label="Quality">
+                        <option value="">All qualities</option>
+                      </select>
+                      <div class="form-check form-check-muted mb-0 ms-1">
+                        <input class="form-check-input" type="checkbox" id="filterWatched">
+                        <label class="form-check-label" for="filterWatched">Watched only</label>
+                      </div>
+                      <button id="filterReset" class="btn btn-sm btn-outline-secondary ms-1" type="button">
+                        Reset</button>
+                      <span class="text-muted small ms-auto" id="filterCount"></span>
+                    </div>
+
+                    <div class="table-responsive">
+                      <table class="table" id="marketTable">
+                        <thead>
+                          <tr>
+                            <th style="width:2.2rem"></th>
+                            <th class="sortable" data-sort="name">Item <span class="sort-arrow"></span></th>
+                            <th class="sortable" data-sort="cls">Class <span class="sort-arrow"></span></th>
+                            <th class="sortable text-end" data-sort="minp">Min <span class="sort-arrow"></span></th>
+                            <th class="sortable text-end" data-sort="mkt">Market <span class="sort-arrow"></span></th>
+                            <th class="sortable text-end" data-sort="med">Median <span class="sort-arrow"></span></th>
+                            <th class="sortable text-end" data-sort="qty">Stack <span class="sort-arrow"></span></th>
+                            <th class="sortable text-end" data-sort="n">Listings <span class="sort-arrow"></span></th>
+                            <th class="sortable text-end" data-sort="chg24">24 h <span class="sort-arrow"></span></th>
+                            <th class="sortable text-end" data-sort="soldPerDay">Sold/day <span class="sort-arrow"></span></th>
+                          </tr>
+                        </thead>
+                        <tbody id="marketBody">
+                          <tr><td colspan="10" class="text-center text-muted py-4">Loading\u2026</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <!-- pagination -->
+                    <div class="d-flex align-items-center justify-content-between flex-wrap" style="gap:.5rem">
+                      <span class="text-muted small" id="pageInfo"></span>
+                      <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary" type="button" id="pagePrev">
+                          <span class="mdi mdi-chevron-left"></span> Prev</button>
+                        <button class="btn btn-outline-primary" type="button" id="pageNext">
+                          Next <span class="mdi mdi-chevron-right"></span></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- content-wrapper ends -->
+          <!-- partial: footer (injected by js/common.js) -->
+          <div data-chrome="footer"></div>
+          <!-- partial -->
+        </div>
+        <!-- main-panel ends -->
+      </div>
+      <!-- page-body-wrapper ends -->
+    </div>
+    <!-- container-scroller -->
+    <!-- plugins:js -->
+    <script src="js/common.js"></script>
+    <script src="assets/vendors/js/vendor.bundle.base.js"></script>
+    <!-- endinject -->
+    <!-- inject:js -->
+    <script src="assets/js/jquery.cookie.js"></script>
+    <script src="assets/js/off-canvas.js"></script>
+    <script src="assets/js/hoverable-collapse.js"></script>
+    <script src="assets/js/misc.js"></script>
+    <!-- endinject -->
+    <!-- Custom js for this page -->
+    <script src="js/market.js"></script>
+    <!-- End custom js for this page -->
+  </body>
+</html>

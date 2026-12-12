@@ -1,0 +1,6 @@
+bin/
+obj/
+data/
+.corona-tmp/
+*.user
+.vs/

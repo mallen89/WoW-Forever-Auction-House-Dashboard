@@ -196,14 +196,16 @@
       btn.disabled = true;
       try {
         var res = watchedIds[id]
-          ? await AH.api('/api/watchlist/' + id)
-          : await AH.api('/api/watchlist', {
+          ? await AH.api('/api/watchlist/' + id + '?house=' + AH.state.house, { method: 'DELETE' })
+          : await AH.api('/api/watchlist?house=' + AH.state.house, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ id: id })
             });
         refreshWatchedState(res.watchlist);
-        render();
+        // Re-apply filters: an unwatched row must leave the "watched only" view.
+        if (document.getElementById('filterWatched').checked) applyFilters();
+        else render();
       } catch (err) {
         AH.toast('Watchlist update failed: ' + err.message, false);
         btn.disabled = false;
@@ -253,7 +255,7 @@
       hide();
       input.value = '';
       try {
-        var res = await AH.api('/api/watchlist', {
+        var res = await AH.api('/api/watchlist?house=' + AH.state.house, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: id })

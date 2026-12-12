@@ -36,7 +36,7 @@ On first run the app:
 | Key | Meaning |
 | --- | --- |
 | `Umbral:BaseUrl` | API base URL (default `https://umbralmarket.com/api/forever/v1`) |
-| `Umbral:Region` | `us` |
+| `Ah:Region` | `us` |
 | `Umbral:UserAgent` | Sent on every request |
 | `Ah:Sets` | Umbral house sets to poll (default `["B"]` = PvE) |
 | `Ah:DefaultHouse` | House used when none is selected in the UI (default 114, Horde PvE) |

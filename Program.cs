@@ -111,18 +111,22 @@ app.MapPost("/api/watchlist", async (AddWatchRequest request, string? house, AhD
         return Results.Ok(new WatchlistResponse(true, null, db.GetWatchlistWithPrices(h, ItemUrlPattern)));
 
     // Resolve a display name: Umbral item info first, then local metadata, then a neutral fallback.
-    var name = $"Item {request.Id}";
+    var name = "";
     try
     {
         var info = await umbral.GetItemAsync(request.Id, ahOptions.Region, http.RequestAborted);
-        if (!string.IsNullOrWhiteSpace(info.Item.Name)) name = info.Item.Name;
+        name = info.Item.Name;
     }
     catch (Exception ex)
     {
         log.LogWarning(ex, "Could not resolve name for item {Id}; using fallback", request.Id);
-        var meta = db.GetItemMeta(request.Id, h);
-        if (meta is { } m && !string.IsNullOrWhiteSpace(m.Name)) name = m.Name;
     }
+    if (string.IsNullOrWhiteSpace(name))
+    {
+        var meta = db.GetItemMeta(request.Id, h);
+        if (meta is { } m) name = m.Name;
+    }
+    if (string.IsNullOrWhiteSpace(name)) name = $"Item {request.Id}";
 
     db.AddWatchlist(request.Id, name);
     fetcher.TriggerRefresh(); // pull fresh prices + start history for the new item
@@ -145,7 +149,9 @@ app.MapGet("/api/history/{id:int}", async (int id, string? house, string? period
     var h = ResolveHouse(house);
     var hourly = period is "24h" or "7d";
     var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-    var from = hourly ? now - (period == "24h" ? 86400L : 7L * 86400) : 0L;
+    var from = hourly
+        ? now - (period == "24h" ? 86400L : 7L * 86400)
+        : (period == "30d" ? now - 30L * 86400 : 0L);
 
     var points = hourly ? db.GetHourly(h, id, from) : db.GetDaily(h, id, from);
     var res = hourly ? "1h" : "1d";

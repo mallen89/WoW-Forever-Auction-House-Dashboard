@@ -47,9 +47,13 @@ public sealed class UmbralClient
     {
         for (var attempt = 1; ; attempt++)
         {
+            // Retry only transient failures: 429/5xx statuses, network errors, timeouts, bad JSON.
+            // Permanent 4xx (e.g. unknown item id) must fail fast.
+            HttpStatusCode? status = null;
             try
             {
                 using var response = await _http.GetAsync(path, ct);
+                status = response.StatusCode;
                 if (response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500)
                     throw new HttpRequestException($"Umbral returned HTTP {(int)response.StatusCode} for {path}.");
                 response.EnsureSuccessStatusCode();
@@ -59,7 +63,10 @@ public sealed class UmbralClient
                 return value ?? throw new InvalidOperationException($"Umbral returned no body for {path}.");
             }
             catch (Exception ex) when (attempt < MaxAttempts && !ct.IsCancellationRequested
-                                       && ex is HttpRequestException or TaskCanceledException or JsonException)
+                                       && ((ex is TaskCanceledException or JsonException)
+                                           || (ex is HttpRequestException
+                                               && (status is null or HttpStatusCode.TooManyRequests
+                                                   || (int)status >= 500))))
             {
                 var delay = TimeSpan.FromSeconds(2L * attempt);
                 _log.LogWarning(ex, "Umbral request {Path} failed (attempt {Attempt}/{Max}); retrying in {Seconds}s",

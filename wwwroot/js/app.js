@@ -99,7 +99,8 @@
       var id = btn.getAttribute('data-id');
       btn.disabled = true;
       try {
-        var res = await AH.api('/api/watchlist/' + encodeURIComponent(id));
+        var res = await AH.api('/api/watchlist/' + encodeURIComponent(id) +
+          '?house=' + AH.state.house, { method: 'DELETE' });
         AH.state.watchlist = res.watchlist || [];
         renderWatchlist();
         rebuildChartSelect();
@@ -155,7 +156,7 @@
       hide();
       input.value = '';
       try {
-        var res = await AH.api('/api/watchlist', {
+        var res = await AH.api('/api/watchlist?house=' + AH.state.house, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: id })
@@ -392,6 +393,13 @@
     var el = document.getElementById('raidSummary');
     var points = res.points || [];
     if (!points.length) { el.textContent = ''; return; }
+
+    // Daily snapshots all fall at the same hour of day, so an in/out-of-window
+    // comparison on them is degenerate — say so instead of reporting a fake delta.
+    if (res.res !== '1h') {
+      el.textContent = 'Raid-window premium needs hourly data: daily snapshots all fall at the same hour of day.';
+      return;
+    }
 
     var rw = raidWindow();
     var start = rw.startHour, end = rw.endHour;

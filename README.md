@@ -85,6 +85,10 @@ Item class ids (0 = Consumable, 1 = Bag, 2 = Weapon, 4 = Armor, 5 = Jewelry,
 15 = Misc) are **empirical** — derived from live `/items` data, since the Umbral
 docs have no official class legend. Unknown ids render as "Unknown (ID)".
 
+One API quirk, also verified empirically: `/items` **ignores** the `house=`
+parameter (every house echoes the Alliance default) and must be selected with
+`set=` + `faction=` instead; `/history` does honour `house=`.
+
 ## Theme
 
 Corona Free by [BootstrapDash](https://www.bootstrapdash.com/product/corona-free)

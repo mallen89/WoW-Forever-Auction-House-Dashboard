@@ -131,7 +131,7 @@ public sealed class FetcherService : BackgroundService
         {
             try
             {
-                var response = await _umbral.GetItemsAsync(_options.Region, house.Id, ct);
+                var response = await _umbral.GetItemsAsync(_options.Region, house.Set, house.Faction, ct);
                 var rows = MapRows(response);
                 _db.SaveScan(house.Id, response.Ts, rows);
                 _log.LogInformation("Polled house {House} ({Name}): {Count} rows, snapshot ts={Ts}",

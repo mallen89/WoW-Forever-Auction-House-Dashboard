@@ -30,8 +30,14 @@ public sealed class UmbralClient
     public Task<UmbralHousesResponse> GetHousesAsync(string region, CancellationToken ct) =>
         GetJsonAsync<UmbralHousesResponse>($"houses?region={region}", ct);
 
-    public Task<UmbralItemsResponse> GetItemsAsync(string region, int house, CancellationToken ct) =>
-        GetJsonAsync<UmbralItemsResponse>($"items?region={region}&house={house}", ct);
+    /// <summary>
+    /// Full item scan for one house. Note: /items ignores the <c>house=</c> parameter
+    /// (every house echoes the alliance default); it must be selected with
+    /// <c>set=</c> + <c>faction=</c> instead. /history does honour <c>house=</c>.
+    /// </summary>
+    public Task<UmbralItemsResponse> GetItemsAsync(string region, string set, string faction, CancellationToken ct) =>
+        GetJsonAsync<UmbralItemsResponse>(
+            $"items?region={region}&set={Uri.EscapeDataString(set)}&faction={Uri.EscapeDataString(faction.ToLowerInvariant())}", ct);
 
     public Task<UmbralHistoryResponse> GetHistoryAsync(int itemId, string region, int house, string period, CancellationToken ct) =>
         GetJsonAsync<UmbralHistoryResponse>($"history/{itemId}?region={region}&house={house}&period={period}", ct);

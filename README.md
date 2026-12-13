@@ -22,6 +22,21 @@ dotnet run
 
 Then open <http://localhost:5156> (or whatever port Kestrel picks).
 
+To view it from other devices on the local network, bind to all interfaces:
+
+```powershell
+dotnet run --launch-profile network
+```
+
+and open `http://<your-lan-ip>:5156` (e.g. `http://192.168.2.10:5156`).
+Windows Firewall needs an inbound TCP rule for the port:
+
+```powershell
+# elevated
+New-NetFirewallRule -DisplayName "WoW-Forever-AH-5156" -Direction Inbound `
+  -Protocol TCP -LocalPort 5156 -Action Allow
+```
+
 On first run the app:
 
 1. resolves the configured houses from Umbral `/houses?region=us` (PvE set B:
